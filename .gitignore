@@ -36,8 +36,9 @@ out/
 ### VS Code ###
 .vscode/
 
-CLAUDE.md
 theory
 commits.txt
 README.md
 firestore-data/
+
+/frontend
