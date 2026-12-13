@@ -16,3 +16,17 @@ services:
     stop_grace_period: 30s
     ports:
       - "8080:8080"
+
+  cassandra:
+    image: cassandra:5.0.9
+    container_name: nosqllab2-cassandra
+    environment:
+      CASSANDRA_CLUSTER_NAME: NoSqlLab3
+    ports:
+      - "127.0.0.1:9042:9042"
+    volumes:
+      - cassandra-data:/var/lib/cassandra
+
+volumes:
+  cassandra-data:
+    name: nosqllab3-cassandra-data
