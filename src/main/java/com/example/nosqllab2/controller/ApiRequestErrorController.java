@@ -1,6 +1,7 @@
 package com.example.nosqllab2.controller;
 
-import com.example.nosqllab2.dto.response.ApiRequestErrorPageDto;
+import com.example.nosqllab2.dto.response.ApiRequestPageDto;
+import com.example.nosqllab2.entity.cassandra.ApiRequestErrorLog;
 import com.example.nosqllab2.service.ApiRequestErrorService;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -23,7 +24,7 @@ public class ApiRequestErrorController {
 
     @GetMapping
     @PreAuthorize("hasRole('ADMIN')")
-    public ApiRequestErrorPageDto findLatest(
+    public ApiRequestPageDto<ApiRequestErrorLog> findLatest(
             @RequestParam @NotBlank String component,
             @RequestParam(defaultValue = "20") @Min(1) @Max(100) int limit,
             @RequestParam(required = false) String cursor
