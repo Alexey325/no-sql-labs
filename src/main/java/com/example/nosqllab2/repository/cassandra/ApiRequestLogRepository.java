@@ -1,5 +1,7 @@
 package com.example.nosqllab2.repository.cassandra;
 
+import com.example.nosqllab2.entity.cassandra.ApiRequestLog;
+import com.example.nosqllab2.entity.cassandra.ApiRequestLogKey;
 import org.springframework.data.cassandra.repository.CassandraRepository;
 import org.springframework.data.cassandra.repository.Query;
 

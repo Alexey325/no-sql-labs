@@ -1,6 +1,6 @@
-package com.example.nosqllab2.repository;
+package com.example.nosqllab2.repository.postgres;
 
-import com.example.nosqllab2.entity.User;
+import com.example.nosqllab2.entity.postgres.User;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;

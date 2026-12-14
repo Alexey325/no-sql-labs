@@ -2,11 +2,11 @@ package com.example.nosqllab2.service;
 
 import com.example.nosqllab2.dto.request.create.CreateRoleDto;
 import com.example.nosqllab2.dto.response.RoleResponseDto;
-import com.example.nosqllab2.entity.Role;
+import com.example.nosqllab2.entity.postgres.Role;
 import com.example.nosqllab2.exception.custom.EntityAlreadyExistsException;
 import com.example.nosqllab2.exception.custom.EntityNotFoundException;
 import com.example.nosqllab2.mapper.RoleMapper;
-import com.example.nosqllab2.repository.RoleRepository;
+import com.example.nosqllab2.repository.postgres.RoleRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.List;

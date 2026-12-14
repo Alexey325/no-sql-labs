@@ -1,8 +1,8 @@
 package com.example.nosqllab2.mapper;
 
 import com.example.nosqllab2.dto.event.HttpRequestEvent;
-import com.example.nosqllab2.repository.cassandra.ApiRequestLog;
-import com.example.nosqllab2.repository.cassandra.ApiRequestLogKey;
+import com.example.nosqllab2.entity.cassandra.ApiRequestLog;
+import com.example.nosqllab2.entity.cassandra.ApiRequestLogKey;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.ReportingPolicy;

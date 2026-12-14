@@ -2,10 +2,10 @@ package com.example.nosqllab2.service;
 
 import com.example.nosqllab2.dto.event.HttpRequestEvent;
 import com.example.nosqllab2.dto.response.ApiRequestErrorPageDto;
+import com.example.nosqllab2.entity.cassandra.ApiRequestErrorLog;
+import com.example.nosqllab2.entity.cassandra.ApiRequestLogKey;
 import com.example.nosqllab2.exception.custom.InvalidCursorException;
-import com.example.nosqllab2.repository.cassandra.ApiRequestErrorLog;
 import com.example.nosqllab2.repository.cassandra.ApiRequestErrorLogRepository;
-import com.example.nosqllab2.repository.cassandra.ApiRequestLogKey;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;

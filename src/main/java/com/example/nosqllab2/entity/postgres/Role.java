@@ -1,4 +1,4 @@
-package com.example.nosqllab2.entity;
+package com.example.nosqllab2.entity.postgres;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;

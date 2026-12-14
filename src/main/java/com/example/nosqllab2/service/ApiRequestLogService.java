@@ -1,6 +1,6 @@
 package com.example.nosqllab2.service;
 
-import com.example.nosqllab2.repository.cassandra.ApiRequestLog;
+import com.example.nosqllab2.entity.cassandra.ApiRequestLog;
 import com.example.nosqllab2.repository.cassandra.ApiRequestLogRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

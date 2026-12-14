@@ -1,7 +1,7 @@
 package com.example.nosqllab2.mapper;
 
 import com.example.nosqllab2.dto.response.RoleResponseDto;
-import com.example.nosqllab2.entity.Role;
+import com.example.nosqllab2.entity.postgres.Role;
 import org.mapstruct.Mapper;
 import org.mapstruct.ReportingPolicy;
 

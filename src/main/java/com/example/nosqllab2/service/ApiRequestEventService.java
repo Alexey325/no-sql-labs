@@ -1,8 +1,8 @@
 package com.example.nosqllab2.service;
 
 import com.example.nosqllab2.dto.event.HttpRequestEvent;
+import com.example.nosqllab2.entity.cassandra.ApiRequestLog;
 import com.example.nosqllab2.mapper.ApiRequestLogMapper;
-import com.example.nosqllab2.repository.cassandra.ApiRequestLog;
 import jakarta.annotation.PreDestroy;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

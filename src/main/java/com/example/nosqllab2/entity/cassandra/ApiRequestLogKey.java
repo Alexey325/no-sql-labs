@@ -1,4 +1,4 @@
-package com.example.nosqllab2.repository.cassandra;
+package com.example.nosqllab2.entity.cassandra;
 
 import org.springframework.data.cassandra.core.cql.Ordering;
 import org.springframework.data.cassandra.core.cql.PrimaryKeyType;

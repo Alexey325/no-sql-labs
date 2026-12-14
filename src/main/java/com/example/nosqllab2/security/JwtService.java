@@ -1,7 +1,7 @@
 package com.example.nosqllab2.security;
 
-import com.example.nosqllab2.entity.Role;
-import com.example.nosqllab2.entity.User;
+import com.example.nosqllab2.entity.postgres.Role;
+import com.example.nosqllab2.entity.postgres.User;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.JwtException;
