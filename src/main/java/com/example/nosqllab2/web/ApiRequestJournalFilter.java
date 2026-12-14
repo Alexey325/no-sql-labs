@@ -1,5 +1,7 @@
 package com.example.nosqllab2.web;
 
+import com.example.nosqllab2.dto.event.HttpRequestEvent;
+import com.example.nosqllab2.service.ApiRequestJournalService;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.ServletRequest;
@@ -7,8 +9,6 @@ import jakarta.servlet.ServletRequestEvent;
 import jakarta.servlet.ServletRequestListener;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.boot.security.autoconfigure.web.servlet.SecurityFilterProperties;
 import org.springframework.boot.web.servlet.FilterRegistration;
 import org.springframework.context.annotation.Bean;
@@ -21,20 +21,21 @@ import java.time.Instant;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
-import java.util.function.Consumer;
 
 @Component
 @FilterRegistration(order = SecurityFilterProperties.DEFAULT_FILTER_ORDER - 1)
 public class ApiRequestJournalFilter extends OncePerRequestFilter {
 
-    private static final Logger log = LoggerFactory.getLogger(ApiRequestJournalFilter.class);
     private static final String CAPTURE_ATTRIBUTE = ApiRequestJournalFilter.class.getName() + ".capture";
     private static final String STARTED_AT_ATTRIBUTE = ApiRequestJournalFilter.class.getName() + ".startedAtNanos";
     private static final String API_PREFIX = "/api/";
     private static final Set<String> COMPONENTS = Set.of("auth", "categories", "movies", "notifications", "roles");
 
-    // Заглушка до подключения сервиса журнала.
-    private final Consumer<HttpRequestEvent> journalService = event -> log.info("HTTP journal probe: {}", event);
+    private final ApiRequestJournalService journalService;
+
+    public ApiRequestJournalFilter(ApiRequestJournalService journalService) {
+        this.journalService = journalService;
+    }
 
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
@@ -55,7 +56,7 @@ public class ApiRequestJournalFilter extends OncePerRequestFilter {
                     new RequestCapture(component, httpMethod, routeTemplate, response));
         }
     }
-    
+
     @Bean
     ServletRequestListener journalRequestCompletion() {
         return new ServletRequestListener() {
@@ -74,7 +75,7 @@ public class ApiRequestJournalFilter extends OncePerRequestFilter {
                         && request.getAttribute(CAPTURE_ATTRIBUTE) instanceof RequestCapture capture) {
                     request.removeAttribute(CAPTURE_ATTRIBUTE);
                     long durationMs = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - startedAtNanos);
-                    journalService.accept(new HttpRequestEvent(UUID.randomUUID(), Instant.now(), capture.component(),
+                    journalService.record(new HttpRequestEvent(UUID.randomUUID(), Instant.now(), capture.component(),
                             capture.httpMethod(), capture.routeTemplate(), capture.response().getStatus(), durationMs));
                 }
             }
@@ -95,9 +96,5 @@ public class ApiRequestJournalFilter extends OncePerRequestFilter {
 
     private record RequestCapture(String component, String httpMethod, String routeTemplate,
                                   HttpServletResponse response) {
-    }
-
-    private record HttpRequestEvent(UUID eventId, Instant eventAt, String component, String httpMethod,
-                                    String routeTemplate, int statusCode, long durationMs) {
     }
 }
