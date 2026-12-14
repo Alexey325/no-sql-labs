@@ -2,7 +2,7 @@ package com.example.nosqllab2.service;
 
 import com.example.nosqllab2.dto.event.HttpRequestEvent;
 import com.example.nosqllab2.mapper.ApiRequestLogMapper;
-import com.example.nosqllab2.repository.cassandra.ApiRequestLogRepository;
+import com.example.nosqllab2.repository.cassandra.ApiRequestLog;
 import jakarta.annotation.PreDestroy;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -14,20 +14,23 @@ import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 
 @Service
-public class ApiRequestJournalService {
+public class ApiRequestEventService {
 
-    private static final Logger log = LoggerFactory.getLogger(ApiRequestJournalService.class);
+    private static final Logger log = LoggerFactory.getLogger(ApiRequestEventService.class);
     private static final int QUEUE_CAPACITY = 1024;
     private static final int SHUTDOWN_TIMEOUT_SECONDS = 5;
 
-    private final ApiRequestLogRepository repository;
+    private final ApiRequestLogService logService;
+    private final ApiRequestErrorService errorService;
     private final ApiRequestLogMapper mapper;
     private final ThreadPoolExecutor writer = new ThreadPoolExecutor(
             2, 4, 30, TimeUnit.MILLISECONDS, new ArrayBlockingQueue<>(QUEUE_CAPACITY),
             task -> new Thread(task, "api-request-journal"));
 
-    public ApiRequestJournalService(ApiRequestLogRepository repository, ApiRequestLogMapper mapper) {
-        this.repository = repository;
+    public ApiRequestEventService(ApiRequestLogService logService, ApiRequestErrorService errorService,
+                                  ApiRequestLogMapper mapper) {
+        this.logService = logService;
+        this.errorService = errorService;
         this.mapper = mapper;
     }
 
@@ -40,10 +43,17 @@ public class ApiRequestJournalService {
     }
 
     private void save(HttpRequestEvent event) {
+        ApiRequestLog row;
         try {
-            repository.save(mapper.toLog(event));
+            row = mapper.toLog(event);
         } catch (RuntimeException ex) {
-            log.warn("Could not save HTTP journal event {}", event.eventId(), ex);
+            log.warn("Could not map HTTP journal event {}", event.eventId(), ex);
+            return;
+        }
+
+        logService.save(row);
+        if (event.statusCode() >= 400 && event.statusCode() < 600) {
+            errorService.save(event, row.key());
         }
     }
 

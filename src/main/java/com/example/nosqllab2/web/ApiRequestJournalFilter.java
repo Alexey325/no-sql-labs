@@ -1,7 +1,7 @@
 package com.example.nosqllab2.web;
 
 import com.example.nosqllab2.dto.event.HttpRequestEvent;
-import com.example.nosqllab2.service.ApiRequestJournalService;
+import com.example.nosqllab2.service.ApiRequestEventService;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.ServletRequest;
@@ -31,10 +31,10 @@ public class ApiRequestJournalFilter extends OncePerRequestFilter {
     private static final String API_PREFIX = "/api/";
     private static final Set<String> COMPONENTS = Set.of("auth", "categories", "movies", "notifications", "roles");
 
-    private final ApiRequestJournalService journalService;
+    private final ApiRequestEventService eventService;
 
-    public ApiRequestJournalFilter(ApiRequestJournalService journalService) {
-        this.journalService = journalService;
+    public ApiRequestJournalFilter(ApiRequestEventService eventService) {
+        this.eventService = eventService;
     }
 
     @Override
@@ -75,7 +75,7 @@ public class ApiRequestJournalFilter extends OncePerRequestFilter {
                         && request.getAttribute(CAPTURE_ATTRIBUTE) instanceof RequestCapture capture) {
                     request.removeAttribute(CAPTURE_ATTRIBUTE);
                     long durationMs = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - startedAtNanos);
-                    journalService.record(new HttpRequestEvent(UUID.randomUUID(), Instant.now(), capture.component(),
+                    eventService.record(new HttpRequestEvent(UUID.randomUUID(), Instant.now(), capture.component(),
                             capture.httpMethod(), capture.routeTemplate(), capture.response().getStatus(), durationMs));
                 }
             }
