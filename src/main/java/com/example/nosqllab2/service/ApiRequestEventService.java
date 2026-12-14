@@ -19,18 +19,21 @@ public class ApiRequestEventService {
     private static final Logger log = LoggerFactory.getLogger(ApiRequestEventService.class);
     private static final int QUEUE_CAPACITY = 1024;
     private static final int SHUTDOWN_TIMEOUT_SECONDS = 5;
+    private static final long SLOW_REQUEST_THRESHOLD_MS = 300;
 
     private final ApiRequestLogService logService;
     private final ApiRequestErrorService errorService;
+    private final ApiRequestSlowLogService slowLogService;
     private final ApiRequestLogMapper mapper;
     private final ThreadPoolExecutor writer = new ThreadPoolExecutor(
             2, 4, 30, TimeUnit.MILLISECONDS, new ArrayBlockingQueue<>(QUEUE_CAPACITY),
             task -> new Thread(task, "api-request-journal"));
 
     public ApiRequestEventService(ApiRequestLogService logService, ApiRequestErrorService errorService,
-                                  ApiRequestLogMapper mapper) {
+                                  ApiRequestSlowLogService slowLogService, ApiRequestLogMapper mapper) {
         this.logService = logService;
         this.errorService = errorService;
+        this.slowLogService = slowLogService;
         this.mapper = mapper;
     }
 
@@ -53,7 +56,10 @@ public class ApiRequestEventService {
 
         logService.save(row);
         if (event.statusCode() >= 400 && event.statusCode() < 600) {
-            errorService.save(event, row.key());
+            errorService.save(row);
+        }
+        if (event.durationMs() >= SLOW_REQUEST_THRESHOLD_MS) {
+            slowLogService.save(row);
         }
     }
 

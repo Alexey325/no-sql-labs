@@ -1,9 +1,9 @@
 package com.example.nosqllab2.service;
 
-import com.example.nosqllab2.dto.event.HttpRequestEvent;
 import com.example.nosqllab2.dto.response.ApiRequestPageDto;
 import com.example.nosqllab2.entity.cassandra.ApiRequestErrorLog;
-import com.example.nosqllab2.entity.cassandra.ApiRequestLogKey;
+import com.example.nosqllab2.entity.cassandra.ApiRequestLog;
+import com.example.nosqllab2.mapper.ApiRequestLogMapper;
 import com.example.nosqllab2.repository.cassandra.ApiRequestErrorLogRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -16,19 +16,20 @@ public class ApiRequestErrorService {
 
     private final ApiRequestErrorLogRepository repository;
     private final ApiRequestJournalPager pager;
+    private final ApiRequestLogMapper mapper;
 
-    public ApiRequestErrorService(ApiRequestErrorLogRepository repository, ApiRequestJournalPager pager) {
+    public ApiRequestErrorService(ApiRequestErrorLogRepository repository, ApiRequestJournalPager pager,
+                                  ApiRequestLogMapper mapper) {
         this.repository = repository;
         this.pager = pager;
+        this.mapper = mapper;
     }
 
-    public void save(HttpRequestEvent event, ApiRequestLogKey key) {
-        ApiRequestErrorLog row = new ApiRequestErrorLog(key, event.httpMethod(), event.routeTemplate(),
-                event.statusCode(), event.durationMs());
+    public void save(ApiRequestLog row) {
         try {
-            repository.save(row);
+            repository.save(mapper.toErrorLog(row));
         } catch (RuntimeException ex) {
-            log.warn("Could not save HTTP error event {}", event.eventId(), ex);
+            log.warn("Could not save HTTP error event {}", row.key().eventId(), ex);
         }
     }
 
