@@ -1,13 +1,15 @@
 package com.example.nosqllab2.controller;
 
-import com.example.nosqllab2.repository.cassandra.ApiRequestErrorLog;
+import com.example.nosqllab2.dto.response.ApiRequestErrorPageDto;
 import com.example.nosqllab2.service.ApiRequestErrorService;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-
-import java.util.List;
 
 @RestController
 @RequestMapping("/api/journal/errors")
@@ -21,7 +23,11 @@ public class ApiRequestErrorController {
 
     @GetMapping
     @PreAuthorize("hasRole('ADMIN')")
-    public List<ApiRequestErrorLog> findAll() {
-        return errorService.findAll();
+    public ApiRequestErrorPageDto findLatest(
+            @RequestParam @NotBlank String component,
+            @RequestParam(defaultValue = "20") @Min(1) @Max(100) int limit,
+            @RequestParam(required = false) String cursor
+    ) {
+        return errorService.findLatest(component, limit, cursor);
     }
 }
