@@ -17,16 +17,38 @@ services:
     ports:
       - "8080:8080"
 
-  cassandra:
+  cassandra: &cassandra-node
     image: cassandra:5.0.9
     container_name: nosqllab2-cassandra
     environment:
       CASSANDRA_CLUSTER_NAME: NoSqlLab3
+      CASSANDRA_SEEDS: cassandra
+      MAX_HEAP_SIZE: 1G
     ports:
       - "127.0.0.1:9042:9042"
     volumes:
       - cassandra-data:/var/lib/cassandra
 
+  cassandra-2:
+    <<: *cassandra-node
+    container_name: nosqllab2-cassandra-2
+    depends_on: [cassandra]
+    ports:
+      - "127.0.0.1:9043:9042"
+    volumes:
+      - cassandra-2-data:/var/lib/cassandra
+
+  cassandra-3:
+    <<: *cassandra-node
+    container_name: nosqllab2-cassandra-3
+    depends_on: [cassandra-2]
+    ports:
+      - "127.0.0.1:9044:9042"
+    volumes:
+      - cassandra-3-data:/var/lib/cassandra
+
 volumes:
   cassandra-data:
     name: nosqllab3-cassandra-data
+  cassandra-2-data:
+  cassandra-3-data:
