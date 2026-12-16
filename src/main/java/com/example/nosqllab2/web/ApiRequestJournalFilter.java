@@ -29,7 +29,7 @@ public class ApiRequestJournalFilter extends OncePerRequestFilter {
     private static final String CAPTURE_ATTRIBUTE = ApiRequestJournalFilter.class.getName() + ".capture";
     private static final String STARTED_AT_ATTRIBUTE = ApiRequestJournalFilter.class.getName() + ".startedAtNanos";
     private static final String API_PREFIX = "/api/";
-    private static final Set<String> COMPONENTS = Set.of("auth", "categories", "movies", "notifications", "roles");
+    private static final Set<String> COMPONENTS = Set.of("auth", "categories", "journal", "movies", "notifications", "roles");
 
     private final ApiRequestEventService eventService;
 
